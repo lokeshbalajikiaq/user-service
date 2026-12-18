@@ -6,6 +6,7 @@ import in.balu.models.Credential;
 import in.balu.models.User;
 import in.balu.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,6 +18,9 @@ public class UserServiceImpl implements UserService{
     @Autowired
     private UserMapper userMapper;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @Override
     public UserDto save(UserDto userDto) {
 
@@ -25,7 +29,9 @@ public class UserServiceImpl implements UserService{
         Credential credential = user.getCredential();
 
         // ToDO: we are providing original password in DB but we need to store in encoded password.
-
+        String originalPassword = credential.getPassword();
+        String encodedPassword = passwordEncoder.encode(originalPassword);
+        credential.setPassword(encodedPassword);
 
         // BiDirectional
         credential.setUser(user);
